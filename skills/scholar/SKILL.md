@@ -97,7 +97,9 @@ it is the source every Scholar row came from.
 python scholar.py download https://mogsafe.sruon.dev/captures/4XeETdWJE-rH [FILE]   # any capture or session link, or a bare id
 ```
 
-Any Scholar row's `capture_id` works too. Without `FILE` it saves to the current directory under
+Any Scholar row's `capture_id` works too. Through MCP, `captures.download_url` holds each capture's
+public download link (`https://mogsafe.sruon.dev/c/<capture_id>`, a 302 to the file): select it
+with the rows and hand it to `download`. Without `FILE` it saves to the current directory under
 Mogsafe's name, `<character>_<recording id>.xicap`. `/c/<id>` redirects to a signed R2 link that
 lasts 15 minutes. A session's id gives its whole recording: `open` on the session's link gives
 `session_range`, its first and last packet. A capture still recording downloads only for its
@@ -107,7 +109,7 @@ Read it with xicap's reader, never by hand, and decode packets with `ffxi-dev/pa
 in Node 17 or later with no compiler:
 
 ```bash
-npm i @ffxi-dev/xicap@7.5.0 github:ffxi-dev/packets#v2.2.0
+npm i @ffxi-dev/xicap@7.5.0 github:ffxi-dev/packets#v2.4.0
 node decode.mjs capture.xicap 0 0x00E 10069 21626   # direction (0 to the client, 1 from it), opcode, packet range
 ```
 
