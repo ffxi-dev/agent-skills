@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/ffxi-dev/agent-skills/compare/v0.9.0...v0.9.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **scholar:** pin ffxi-dev/packets v2.4.0 and point at captures.download_url ([#13](https://github.com/ffxi-dev/agent-skills/issues/13)) ([069f68e](https://github.com/ffxi-dev/agent-skills/commit/069f68e405ad4b715be084c240b7e5f2cd1b3fe7))
+
 ## [0.9.0](https://github.com/ffxi-dev/agent-skills/compare/v0.8.0...v0.9.0) (2026-11-27)
 
 
