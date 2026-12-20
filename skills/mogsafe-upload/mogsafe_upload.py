@@ -271,6 +271,7 @@ def upload(cap: Capture) -> Dict[str, Any]:
                     raise OSError(explain(a))
                 url = urllib.parse.urljoin(MOGSAFE + "/v1/uploads/", a.header("Location"))
                 remember(cap.key, url)
+                print("upload " + url, file=sys.stderr)
             head = call("HEAD", url, {})
             if head.status in (404, 410):
                 remember(cap.key, None)  # ended or swept: a new upload duplicates nothing Mogsafe keeps
