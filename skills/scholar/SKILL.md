@@ -142,7 +142,9 @@ session marks. A field's path follows `ffxi-dev/packets` (`UniqueNo`, `SendFlg.P
 
 Lens shows a capture in a browser, so give the person its link:
 `https://lens.sruon.dev/c/<recording id>`, with `?session=<name>` to open at a /cap session and
-`#packet=<idx>` to select a packet. `open` and `download` print it.
+`#packet=<idx>` to select a packet. `open` and `download` print it. The replay sits on Mogsafe's
+capture page: `https://mogsafe.sruon.dev/captures/<id>#at=<Unix ms>` opens it at that moment,
+paused, which is what a row's `replay_url` links, 5 seconds before its packet.
 
 ## An API key, without MCP
 
@@ -176,6 +178,8 @@ Read `tables` before writing a query. Scholar holds decoded events and facts, no
   name a row by its own capture's release, never another's.
 - Filter on `capture_id` or a table's own columns, and aggregate rather than pull rows: an
   answer stops at 10,000 rows and a query at 60 seconds.
-- Every row from a packet has `idx`, its packet in Lens (`#packet=<idx>`), and some tables carry
-  `lens_url`. Give the link with any claim about a specific packet, so a person can open the bytes.
+- Every row from a packet has `idx`, its packet in Lens (`#packet=<idx>`), and most tables carry
+  `lens_url` and `replay_url`, which opens Mogsafe's replay 5 seconds before the packet, paused.
+  Give both with any claim about a specific packet: Lens for the bytes, the replay for a person
+  to press play and watch.
 - Only `SELECT` and `EXPLAIN` run. Nothing here changes the archive.
