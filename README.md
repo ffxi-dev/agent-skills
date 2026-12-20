@@ -44,6 +44,7 @@ per-agent copies.
 | [`ffxi-resources`](skills/ffxi-resources/) | Trusted client-extracted values: message/item IDs, event bytecode, abilities. |
 | [`ffxi-packets`](skills/ffxi-packets/) | Reading raw packet bytes from captures, with first-class action decode. |
 | [`scholar`](skills/scholar/) | Reading the data behind a Mogsafe, Scholar, or Lens link, and asking SQL across every capture Vault archives. |
+| [`mogsafe-upload`](skills/mogsafe-upload/) | Uploading a capture to Mogsafe's archive: a .xicap, a captain folder, or a PacketViewer folder. |
 | [`ffxi-re`](skills/ffxi-re/) | Reverse-engineering the FFXI client: decomp, FFXiMain.dll, PS2 ELF. |
 
 Pairs well with [orwell-writing](https://github.com/tamdogood/builder-essential-skills/blob/main/skills/orwell-writing/SKILL.md)
