@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/ffxi-dev/agent-skills/compare/v0.9.1...v0.10.0) (2026-12-20)
+
+
+### Features
+
+* mogsafe-upload sends a capture to Mogsafe over tus, resumably ([#17](https://github.com/ffxi-dev/agent-skills/issues/17)) ([2862e91](https://github.com/ffxi-dev/agent-skills/commit/2862e919cd87e3e323418507f64b9b2ab6b849e8))
+
+
+### Bug Fixes
+
+* **scholar:** give replay_url beside lens_url with any packet claim ([#15](https://github.com/ffxi-dev/agent-skills/issues/15)) ([9bb75a6](https://github.com/ffxi-dev/agent-skills/commit/9bb75a6e7af8824311fbdbdd8477491541dd1ddf))
+
 ## [0.9.1](https://github.com/ffxi-dev/agent-skills/compare/v0.9.0...v0.9.1) (2026-12-01)
 
 
