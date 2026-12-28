@@ -177,7 +177,18 @@ Read `tables` before writing a query. Scholar holds decoded events and facts, no
   reused across releases (mob skills 3968 to 3978 change names from one release to the next), so
   name a row by its own capture's release, never another's.
 - Filter on `capture_id` or a table's own columns, and aggregate rather than pull rows: an
-  answer stops at 10,000 rows and a query at 60 seconds.
+  answer stops at 10,000 rows, a query at 60 seconds and 2 GB. A memory or timeout failure
+  means filter inside each subquery and aggregate before a join.
+- The dialect is ClickHouse's, not Postgres: `bitAnd(a, b)` not `a & b`, no `ILIKE ANY` (OR
+  the patterns), no trailing `FORMAT` (the server sets it), no `information_schema` (use
+  `tables`, or `system.columns`).
+- Never alias an aggregate with a name the table already uses: `npc_events` has its own `n`,
+  so `count() AS n ... ORDER BY n` binds the table column and fails NOT_AN_AGGREGATE. Pick a
+  fresh alias.
+- A column typed `AggregateFunction(...)` is a state: read it with its `-Merge` call
+  (`countIfMerge(fights)`), which the column's doc in `tables` names.
+- There are no per-opcode packet tables (`packets`, `s2c_0x00A`): `sizes` counts packets by
+  direction, opcode, and size; for the bytes, download the capture.
 - Every row from a packet has `idx`, its packet in Lens (`#packet=<idx>`), and most tables carry
   `lens_url` and `replay_url`, which opens Mogsafe's replay 5 seconds before the packet, paused.
   Give both with any claim about a specific packet: Lens for the bytes, the replay for a person
