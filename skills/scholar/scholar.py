@@ -114,7 +114,7 @@ def sql_of(steps: Sequence[Step]) -> str:
 # Every Explore page and the named queries it runs, as Scholar's capture.js mounts it on Mogsafe.
 MOB = ("bestiary_mob", "bestiary_geometry", "bestiary_evidence", "bestiary_names", "bestiary_steals",
        "bestiary_effects", "bestiary_events", "bestiary_exp", "bestiary_looks", "bestiary_animations",
-       "bestiary_aggro", "bestiary_mp", "bestiary_gil")  # fmt: skip
+       "bestiary_aggro", "bestiary_mp", "bestiary_gil", "bestiary_jobs", "bestiary_souls")  # fmt: skip
 EXPLORE: List[Tuple[str, Callable[[Dict[str, str]], Sequence[Step]]]] = [
     (r"/mobs", lambda m: [("bestiary_list", {}, {})]),
     (r"/mobs/(?P<zone>-?\d+)/(?P<name>[^/]+)", lambda m: [(q, {"zone": m["zone"], "name": m["name"]}, {}) for q in MOB]
@@ -299,14 +299,25 @@ def main(argv: list[str]) -> int:
         r = ask("/v1/query", argv[1])
         print(table(r["columns"], r["rows"]))
         print(f"\n{len(r['rows'])} rows" + (" (cut at 10,000: narrow the query)" if r["truncated"] else ""))
+        for note in r.get("notes", []):  # what a successful answer may still get wrong
+            print(f"note: {note}")
     elif argv[0] == "versions":
         print(json.dumps(ask("/v1/versions"), indent=2))
+    elif len(argv) > 1:  # one table, with example queries
+        got = ask(f"/v1/tables?name={urllib.parse.quote(argv[1])}")
+        # An older Scholar ignores ?name and answers the whole list.
+        t = got if isinstance(got, dict) else next((x for x in got if x["name"] == argv[1]), None)
+        if t is None:
+            raise SystemExit(f"no table {argv[1]}")
+        print(f"{t['name']}: {t['doc']}")
+        for c in t["columns"]:
+            print(f"  {c['name']} {c['type']}: {c['doc']}")
+        for e in t.get("examples", []):
+            print(f"  e.g. {e}")
     else:
         for t in ask("/v1/tables"):
-            if len(argv) > 1 and t["name"] != argv[1]:
-                continue
             print(f"{t['name']}: {t['doc']}")
-            if len(argv) > 1 or t["unit"] not in (None, "decode") or t["name"] in ("packets", "captures"):
+            if t["unit"] not in (None, "decode") or t["name"] in ("packets", "captures"):
                 for c in t["columns"]:
                     print(f"  {c['name']} {c['type']}: {c['doc']}")
     return 0

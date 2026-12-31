@@ -24,7 +24,7 @@ packets in a browser.
 ## First: the MCP server
 
 SQL goes through Scholar's MCP server, which the person signs in to themselves. Check that you
-have its tools: `tables`, `query`, and `versions` from the `mogsafe` server (in Claude Code,
+have its tools: `tables`, `query`, `named`, `lookup`, and `versions` from the `mogsafe` server (in Claude Code,
 `mcp__mogsafe__query`; `claude mcp get mogsafe` shows whether it is set up). If not, tell the
 person to run the command from https://mogsafe.sruon.dev/mcp-help:
 
@@ -34,8 +34,11 @@ claude mcp add --transport http mogsafe https://scholar.sruon.dev/mcp
 
 Then they start a new session, because a running one does not see the new server. The first
 call opens Clerk's sign-in in their browser (GitHub or Discord), and they approve it there. The
-tools are `tables` (every table and column, with what each means: read it first), `query` (one
-read-only ClickHouse query: 10,000 rows, 60 s), and `versions`. Page data needs none of this.
+tools are `tables` (every table and column, with what each means: read it first; with a name, one
+table with example queries), `query` (one read-only ClickHouse query: 10,000 rows, 60 s), `named`
+(one of the pages' named queries, by name and parameters: the catalog's `queries` entry lists
+them), `lookup` (a name or an id across every release), and `versions`. Page data needs none of
+this.
 
 ## A link
 
@@ -68,13 +71,12 @@ The capture list, `/c/` and timelines are Mogsafe's own JSON, which only `open` 
 | `/c/<id>` | the download link and the Lens link; save it with `download` | no |
 | `/captures/<id>/timeline`, `/t/<code>` | the uploader's shared timeline, Mogsafe `GET /v1/web/timeline/<code>?from=&to=` for `?day=` or the latest day, as UTC | no |
 | `/mobs` | `bestiary_list` | no |
-| `/mobs/<zone>/<name>` | `bestiary_mob`, `bestiary_geometry`, `bestiary_evidence`, `bestiary_names`, `bestiary_steals`, `bestiary_effects`, `bestiary_events`, `bestiary_exp`, `bestiary_looks`, `bestiary_animations`, `bestiary_aggro`, `bestiary_mp`, `bestiary_gil` with `zone`, `name`; `zone_name` with `zone` | no |
+| `/mobs/<zone>/<name>` | `bestiary_mob`, `bestiary_geometry`, `bestiary_evidence`, `bestiary_names`, `bestiary_steals`, `bestiary_effects`, `bestiary_events`, `bestiary_exp`, `bestiary_looks`, `bestiary_animations`, `bestiary_aggro`, `bestiary_mp`, `bestiary_gil`, `bestiary_jobs`, `bestiary_souls` with `zone`, `name`; `zone_name` with `zone` | no |
 | `/moves`, `/moves/<id>` | `tp_moves`; `tp_move` with `move` | no |
 | `/wanted` | `bestiary_wanted` | no |
 | `/items`, `/items/<id>` | `items`; `item_sources` with `item` | no |
 | `/recipes` | `recipe_catalog` | no |
 | `/fish` | `fishing_catalog` | no |
-| `/weather`, `/weather/<zone>` | `weather_zones`, `weather_next`; `weather_zone` with `zone` | no |
 | `/npcs`, `/npcs/<zone>` | `npc_zones`; `npc_zone`, `npc_zone_trades`, `npc_zone_shops` with `zone` | no |
 | `/shops`, `/shops/<zone>/<name>` | `shop_npcs`; for one NPC, its `shop_npcs` row and its `npc_zone_shops` rows | no |
 | `/search?kind=&q=&mob=&character=&from=&to=` | Scholar `GET /v1/search` (`open` with a key). Through MCP, query the kind's table: `fights` (mob), `zone_visits` (zone), `tp_uses` (tp), `spell_results` (spell), `drops` (drop), `log_changes` (quest), `keyitems` (keyitem), joined to `captures` for the character | yes |
@@ -169,7 +171,12 @@ python scholar.py versions            # client versions held, and the names that
 python scholar.py query "SELECT name, zone_name, fights FROM bestiary_list WHERE zone = 103 ORDER BY fights DESC LIMIT 10"
 ```
 
-Read `tables` before writing a query. Scholar holds decoded events and facts, not raw packets.
+Read `tables` before writing a query; `tables <name>` gives one table alone, with example
+queries. The catalog ends with two entries that are not tables: `queries`, the pages' named
+queries that `named` (and `scholar.py named`) run, and `functions`, the SQL functions a query may
+call: `vana_minute(ts_ms)` is Vana'diel time (weekday `intDiv(vana_minute(ts_ms), 1440) % 8`),
+`wilson(k, n, z)` a rate's interval. Use them, never hand-roll the Vana'diel epoch. Scholar holds
+decoded events and facts, not raw packets.
 
 - Ids stay ids. Use the name columns the tables carry (`zone_name`, `entity_name`, `item_name`)
   or join `zone_names`, `entity_names`, `item_names`, `mob_skill_names`, ... on `release` and
@@ -179,6 +186,17 @@ Read `tables` before writing a query. Scholar holds decoded events and facts, no
 - Filter on `capture_id` or a table's own columns, and aggregate rather than pull rows: an
   answer stops at 10,000 rows, a query at 60 seconds and 2 GB. A memory or timeout failure
   means filter inside each subquery and aggregate before a join.
+- An answer with `"truncated": true` stopped at 10,000 rows: aggregate or narrow the `WHERE`
+  rather than raise the LIMIT. An answer whose SQL trips a known mistake carries `"notes"`
+  naming it; `scholar.py query` prints them as `note:` lines. Read them.
+- On `actions`, filter `resend = 0` before counting: a resent packet repeats the row, and a
+  count without the filter is inflated. The combat tables (`melee`, `tp_uses`) already skip
+  resends.
+- Ask one aggregate over every capture (`GROUP BY capture_id`) instead of a query per capture
+  or ids chunked into `IN` lists: the archive answers in one pass.
+- Two questions are precomputed, so never hand-write their joins: `model_animations` says which
+  model plays which animation (the `actions` x `entity_looks` join, resends handled), and
+  `item_sources_kept` says every way an item came to hand (what the item pages read).
 - The dialect is ClickHouse's, not Postgres: `bitAnd(a, b)` not `a & b`, no `ILIKE ANY` (OR
   the patterns), no trailing `FORMAT` (the server sets it), no `information_schema` (use
   `tables`, or `system.columns`).
