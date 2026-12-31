@@ -186,6 +186,17 @@ decoded events and facts, not raw packets.
 - Filter on `capture_id` or a table's own columns, and aggregate rather than pull rows: an
   answer stops at 10,000 rows, a query at 60 seconds and 2 GB. A memory or timeout failure
   means filter inside each subquery and aggregate before a join.
+- An answer with `"truncated": true` stopped at 10,000 rows: aggregate or narrow the `WHERE`
+  rather than raise the LIMIT. An answer whose SQL trips a known mistake carries `"notes"`
+  naming it; `scholar.py query` prints them as `note:` lines. Read them.
+- On `actions`, filter `resend = 0` before counting: a resent packet repeats the row, and a
+  count without the filter is inflated. The combat tables (`melee`, `tp_uses`) already skip
+  resends.
+- Ask one aggregate over every capture (`GROUP BY capture_id`) instead of a query per capture
+  or ids chunked into `IN` lists: the archive answers in one pass.
+- Two questions are precomputed, so never hand-write their joins: `model_animations` says which
+  model plays which animation (the `actions` x `entity_looks` join, resends handled), and
+  `item_sources_kept` says every way an item came to hand (what the item pages read).
 - The dialect is ClickHouse's, not Postgres: `bitAnd(a, b)` not `a & b`, no `ILIKE ANY` (OR
   the patterns), no trailing `FORMAT` (the server sets it), no `information_schema` (use
   `tables`, or `system.columns`).
