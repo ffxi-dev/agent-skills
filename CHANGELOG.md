@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0](https://github.com/ffxi-dev/agent-skills/compare/v0.10.0...v0.11.0) (2026-12-31)
+
+
+### Features
+
+* **scholar:** name the new MCP tools, the counting rules, and the catalog's functions ([#20](https://github.com/ffxi-dev/agent-skills/issues/20)) ([2c8c044](https://github.com/ffxi-dev/agent-skills/commit/2c8c04491f200e61463b88a2fa9d2bede3cea20f))
+
+
+### Bug Fixes
+
+* **scholar:** name the SQL traps agents hit in the query log ([#18](https://github.com/ffxi-dev/agent-skills/issues/18)) ([5abc75b](https://github.com/ffxi-dev/agent-skills/commit/5abc75bf7bb42b6019563b14e34c0186d01dd3d8))
+
 ## [0.10.0](https://github.com/ffxi-dev/agent-skills/compare/v0.9.1...v0.10.0) (2026-12-20)
 
 
