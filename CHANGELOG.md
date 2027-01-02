@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/ffxi-dev/agent-skills/compare/v0.11.0...v0.12.0) (2027-01-02)
+
+
+### Features
+
+* **scholar:** name the mob stat tables and their freshness flags ([#21](https://github.com/ffxi-dev/agent-skills/issues/21)) ([fa4b103](https://github.com/ffxi-dev/agent-skills/commit/fa4b10371825957341ba1585bf5bf3be32164dda))
+
 ## [0.11.0](https://github.com/ffxi-dev/agent-skills/compare/v0.10.0...v0.11.0) (2026-12-31)
 
 
