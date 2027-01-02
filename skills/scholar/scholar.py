@@ -114,14 +114,15 @@ def sql_of(steps: Sequence[Step]) -> str:
 # Every Explore page and the named queries it runs, as Scholar's capture.js mounts it on Mogsafe.
 MOB = ("bestiary_mob", "bestiary_geometry", "bestiary_evidence", "bestiary_names", "bestiary_steals",
        "bestiary_effects", "bestiary_events", "bestiary_exp", "bestiary_looks", "bestiary_animations",
-       "bestiary_aggro", "bestiary_mp", "bestiary_gil", "bestiary_jobs", "bestiary_souls")  # fmt: skip
+       "bestiary_aggro", "bestiary_mp", "bestiary_gil", "bestiary_jobs", "bestiary_souls", "bestiary_quickdraw",
+       "bestiary_stats")  # fmt: skip
 EXPLORE: List[Tuple[str, Callable[[Dict[str, str]], Sequence[Step]]]] = [
     (r"/mobs", lambda m: [("bestiary_list", {}, {})]),
     (r"/mobs/(?P<zone>-?\d+)/(?P<name>[^/]+)", lambda m: [(q, {"zone": m["zone"], "name": m["name"]}, {}) for q in MOB]
      + [("zone_name", {"zone": m["zone"]}, {})]),
     (r"/moves", lambda m: [("tp_moves", {}, {})]),
     (r"/moves/(?P<move>\d+)", lambda m: [("tp_move", {"move": m["move"]}, {})]),
-    (r"/wanted", lambda m: [("bestiary_wanted", {}, {})]),
+    (r"/wanted", lambda m: [("bestiary_wanted", {}, {}), ("stats_wanted", {}, {})]),
     (r"/items", lambda m: [("items", {}, {})]),
     (r"/items/(?P<item>\d+)", lambda m: [("item_sources", {"item": m["item"]}, {})]),
     (r"/recipes", lambda m: [("recipe_catalog", {}, {})]),

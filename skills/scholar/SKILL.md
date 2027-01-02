@@ -71,9 +71,9 @@ The capture list, `/c/` and timelines are Mogsafe's own JSON, which only `open` 
 | `/c/<id>` | the download link and the Lens link; save it with `download` | no |
 | `/captures/<id>/timeline`, `/t/<code>` | the uploader's shared timeline, Mogsafe `GET /v1/web/timeline/<code>?from=&to=` for `?day=` or the latest day, as UTC | no |
 | `/mobs` | `bestiary_list` | no |
-| `/mobs/<zone>/<name>` | `bestiary_mob`, `bestiary_geometry`, `bestiary_evidence`, `bestiary_names`, `bestiary_steals`, `bestiary_effects`, `bestiary_events`, `bestiary_exp`, `bestiary_looks`, `bestiary_animations`, `bestiary_aggro`, `bestiary_mp`, `bestiary_gil`, `bestiary_jobs`, `bestiary_souls` with `zone`, `name`; `zone_name` with `zone` | no |
+| `/mobs/<zone>/<name>` | `bestiary_mob`, `bestiary_geometry`, `bestiary_evidence`, `bestiary_names`, `bestiary_steals`, `bestiary_effects`, `bestiary_events`, `bestiary_exp`, `bestiary_looks`, `bestiary_animations`, `bestiary_aggro`, `bestiary_mp`, `bestiary_gil`, `bestiary_jobs`, `bestiary_souls`, `bestiary_quickdraw`, `bestiary_stats` with `zone`, `name`; `zone_name` with `zone` | no |
 | `/moves`, `/moves/<id>` | `tp_moves`; `tp_move` with `move` | no |
-| `/wanted` | `bestiary_wanted` | no |
+| `/wanted` | `bestiary_wanted`, `stats_wanted` | no |
 | `/items`, `/items/<id>` | `items`; `item_sources` with `item` | no |
 | `/recipes` | `recipe_catalog` | no |
 | `/fish` | `fishing_catalog` | no |
@@ -197,6 +197,19 @@ decoded events and facts, not raw packets.
 - Two questions are precomputed, so never hand-write their joins: `model_animations` says which
   model plays which animation (the `actions` x `entity_looks` join, resends handled), and
   `item_sources_kept` says every way an item came to hand (what the item pages read).
+- A mob's stats are estimated, never read from a packet: `mob_stats` holds one row per zone, mob,
+  level, stat (evasion, defense, agi, attack, mdb, int, mnd, chr), and method (check, hit_rate,
+  hit_rate_lc, crit_rate, melee, quickdraw, blue_magic), with a `label` (exact fit, model fit, statistical
+  range, bound), `est`, `lo`, `hi`, the samples `n` against a `bar`, `sufficient`, what it
+  `assumes`, and `proofs`. Quote the label and the assumptions with any value, and call a row
+  below its bar insufficient data; a row past its bar may bound one side only (`lo` or `hi` empty).
+  `mob_stats_wanted` lists the captures that would settle one.
+  Their samples are `check_results` (each /check reply with the bounds it sets), `melee`, and
+  `magic_casts`.
+- The recorder's stats come as snapshots that a gear swap or an effect outdates: 0x061 often
+  lags a swap by many seconds. Before using `melee`'s `target_defense`, `target_vit`, `dex`, or
+  `accuracy`, filter on `status_fresh` or `accuracy_fresh`; `check_results` and `magic_casts`
+  carry the same flags.
 - The dialect is ClickHouse's, not Postgres: `bitAnd(a, b)` not `a & b`, no `ILIKE ANY` (OR
   the patterns), no trailing `FORMAT` (the server sets it), no `information_schema` (use
   `tables`, or `system.columns`).
